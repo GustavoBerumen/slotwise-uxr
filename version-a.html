@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slotwise version A</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: host settings rail on the left drives a live booking page on the right; stacks on phones. */
+:root {
+  --bg: #f3f6f5; --surface: #ffffff; --ink: #14201b; --muted: #5a6a64; --line: #d7e0dc;
+  --accent: #1d7556; --accent-ink: #ffffff; --accent-weak: #e1f0e9;
+  --warn: #a8510b; --warn-weak: #fbefe1; --busy: #e9ecee; --busy-ink: #8a9691;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1412; --surface: #161f1c; --ink: #e5eeea; --muted: #93a59e; --line: #2a3632;
+  --accent: #4cc196; --accent-ink: #062016; --accent-weak: #16382c;
+  --warn: #f0a35a; --warn-weak: #3a2918; --busy: #1d2724; --busy-ink: #6d7d77; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #161f1c; --ink: #e5eeea; --muted: #93a59e; --line: #2a3632;
+  --accent: #4cc196; --accent-ink: #062016; --accent-weak: #16382c;
+  --warn: #f0a35a; --warn-weak: #3a2918; --busy: #1d2724; --busy-ink: #6d7d77; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0 }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px }
+header.top h1 { font-size: 22px; letter-spacing: -0.01em }
+header.top p { margin: 0; color: var(--muted); max-width: 62ch }
+.tag { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600 }
+.grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+
+/* Host rail */
+.rail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 16px }
+.rail h2 { font-size: 15px }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0 }
+legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 6px }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.row label { color: var(--muted); font-size: 13px }
+select, input[type=text], input[type=email], input[type=number], textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; min-width: 0 }
+input[type=number] { width: 64px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { position: relative }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer }
+.chip span { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--bg) }
+.chip input:checked + span { background: var(--accent-weak); border-color: var(--accent); color: var(--ink); font-weight: 600 }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px }
+.check input { margin-top: 2px; accent-color: var(--accent) }
+.hint { font-size: 12px; color: var(--muted); margin: 0 }
+hr { border: 0; border-top: 1px solid var(--line); margin: 0 }
+
+/* Booking page */
+.page { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; min-width: 0 }
+.page-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: grid; gap: 4px }
+.page-head h2 { font-size: 20px }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 13px }
+.page-body { padding: 18px 20px; display: grid; gap: 16px }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px }
+@media (max-width: 640px) { .cols { grid-template-columns: minmax(0, 1fr) } }
+
+.notice { border-radius: 8px; padding: 9px 12px; font-size: 13px; background: var(--accent-weak); display: flex; gap: 8px; align-items: flex-start }
+.notice.warn { background: var(--warn-weak) }
+.notice b { font-weight: 600 }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px }
+.cal-head h3 { font-size: 15px }
+.nav { display: flex; gap: 6px }
+button { font: inherit; cursor: pointer }
+.icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink) }
+.icon-btn:disabled { opacity: .35; cursor: default }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-variant-numeric: tabular-nums }
+.dow { text-align: center; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-bottom: 4px }
+.day { aspect-ratio: 1; max-width: 100%; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--busy-ink); font-size: 13px; position: relative; padding: 0 }
+.day.avail { background: var(--accent-weak); color: var(--ink); font-weight: 600 }
+.day.avail:hover { border-color: var(--accent) }
+.day.blocked { background: var(--busy); }
+.day.blocked.explain::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--warn) }
+.day.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.day.blocked.sel { background: var(--warn-weak); color: var(--ink); border-color: var(--warn) }
+.day.today { text-decoration: underline; text-underline-offset: 3px }
+.day:focus-visible, .slot:focus-visible, .primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 8px }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px }
+
+.tz { display: grid; gap: 4px; margin-top: 12px }
+.tz-src { font-size: 12px; color: var(--muted) }
+
+.times h3 { font-size: 15px; margin-bottom: 8px }
+.slots { display: grid; gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 2px }
+.slot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: left }
+.slot small { font-weight: 500; color: var(--muted) }
+.slot:hover { background: var(--accent-weak) }
+.why { border: 1px dashed var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 6px; font-size: 13px }
+.why ul { margin: 0; padding-left: 18px; display: grid; gap: 3px }
+.why .t { font-variant-numeric: tabular-nums; color: var(--muted) }
+
+.list { display: grid; max-width: 640px }
+.list-day { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line) }
+.list-day.closed { display: flex; justify-content: space-between; gap: 12px; color: var(--busy-ink); font-size: 13px; padding: 8px 0 }
+.list-slots { display: flex; flex-wrap: wrap; gap: 6px }
+.slot.sm { padding: 6px 12px }
+.durations { display: flex; flex-wrap: wrap; gap: 6px }
+form.details { display: grid; gap: 12px; max-width: 520px }
+.field { display: grid; gap: 4px }
+.field label { font-weight: 600; font-size: 13px }
+.err { color: var(--warn); font-size: 12px }
+.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600 }
+.primary:disabled { opacity: .6; cursor: progress }
+.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 8px 12px }
+.summary { display: grid; gap: 4px; padding: 12px; border-radius: 8px; background: var(--bg); font-size: 13px }
+.steps { display: flex; gap: 6px; font-size: 12px; color: var(--muted); flex-wrap: wrap }
+.steps span.on { color: var(--ink); font-weight: 600 }
+
+.research { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 20px; display: grid; gap: 8px }
+.research h2 { font-size: 15px }
+.research ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 80ch }
+.log { font-size: 12px; color: var(--muted); display: grid; gap: 2px; font-variant-numeric: tabular-nums }
+@media (prefers-reduced-motion: no-preference) { .slot, .day { transition: background .12s, border-color .12s } }
+</style>
+</head>
+<body>
+<div style="font:500 13px/1.4 system-ui,sans-serif;background:#14201b;color:#e5eeea;padding:8px 16px;margin-bottom:12px;border-radius:8px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap"><span>Research prototype with made-up data. Not a real booking service: nothing you enter is sent or saved.</span><a href="./" style="color:#9fe0c4">All versions</a></div>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="tag">Prototype · scheduling</div>
+      <h1>Slotwise</h1>
+    </div>
+    <p>Change the host settings on the left and watch the booking page react. Grey days carry a reason, so invitees and hosts can see why a time is missing.</p>
+  </header>
+
+  <div class="grid">
+    <aside class="rail" aria-label="Host settings">
+      <h2>Host settings</h2>
+
+      <fieldset>
+        <legend>Meeting</legend>
+        <input type="text" id="h-name" value="Intro call" aria-label="Meeting name">
+        <div class="row">
+          <label for="h-kind">Who attends</label>
+          <select id="h-kind"><option value="solo">One-on-one</option><option value="group">Group</option></select>
+          <span id="cap-wrap" hidden><label for="h-cap">Seats</label> <input type="number" id="h-cap" min="2" max="50" value="5"></span>
+        </div>
+        <div class="tag" style="margin-top:4px">Lengths offered</div>
+        <div class="chips" id="h-durs">
+          <label class="chip"><input type="checkbox" value="15"><span>15 min</span></label>
+          <label class="chip"><input type="checkbox" value="30" checked><span>30 min</span></label>
+          <label class="chip"><input type="checkbox" value="45"><span>45 min</span></label>
+          <label class="chip"><input type="checkbox" value="60"><span>60 min</span></label>
+        </div>
+        <p class="hint">Pick more than one and the invitee chooses.</p>
+      </fieldset>
+      <hr>
+
+      <fieldset>
+        <legend>When you're available</legend>
+        <div class="chips" id="h-days">
+          <label class="chip"><input type="checkbox" value="1" checked><span>Mon</span></label>
+          <label class="chip"><input type="checkbox" value="2" checked><span>Tue</span></label>
+          <label class="chip"><input type="checkbox" value="3" checked><span>Wed</span></label>
+          <label class="chip"><input type="checkbox" value="4" checked><span>Thu</span></label>
+          <label class="chip"><input type="checkbox" value="5" checked><span>Fri</span></label>
+          <label class="chip"><input type="checkbox" value="6"><span>Sat</span></label>
+          <label class="chip"><input type="checkbox" value="0"><span>Sun</span></label>
+        </div>
+        <div class="row">
+          <label for="h-start">From</label><select id="h-start"></select>
+          <label for="h-end">to</label><select id="h-end"></select>
+        </div>
+        <p class="hint">Your hours are in London time (Europe/London).</p>
+      </fieldset>
+      <hr>
+
+      <fieldset>
+        <legend>Booking rules</legend>
+        <div class="row"><label for="h-notice">Minimum notice</label>
+          <select id="h-notice"><option value="0">None</option><option value="1">1 hour</option><option value="4" selected>4 hours</option><option value="24">1 day</option><option value="48">2 days</option><option value="168">1 week</option></select></div>
+        <div class="row"><label for="h-window">Bookable up to</label>
+          <select id="h-window"><option value="7">7 days ahead</option><option value="14">14 days ahead</option><option value="30">30 days ahead</option><option value="60" selected>60 days ahead</option><option value="90">90 days ahead</option></select></div>
+        <div class="row"><label for="h-bb">Buffer before</label>
+          <select id="h-bb"><option value="0" selected>0 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+          <label for="h-ba">after</label>
+          <select id="h-ba"><option value="0" selected>0 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
+        <div class="row"><label for="h-step">Start times every</label>
+          <select id="h-step"><option value="10">10 min</option><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">60 min</option></select></div>
+        <div class="row"><label for="h-limit">Max per day</label>
+          <select id="h-limit"><option value="0" selected>No limit</option><option value="1">1 meeting</option><option value="2">2 meetings</option><option value="3">3 meetings</option><option value="5">5 meetings</option></select></div>
+      </fieldset>
+      <hr>
+
+      <fieldset>
+        <legend>Booking page</legend>
+        <label class="check"><input type="checkbox" id="h-lock"> <span>Show times in my time zone only (good for in-person meetings)</span></label>
+        <label class="check"><input type="checkbox" id="h-guests" checked> <span>Let invitees add guests</span></label>
+        <label class="check"><input type="checkbox" id="h-q" checked> <span>Ask "What would you like to discuss?" (required)</span></label>
+        <div class="tag" style="margin-top:4px">Where</div>
+        <div class="chips" id="h-locs">
+          <label class="chip"><input type="checkbox" value="video" checked><span>Video call</span></label>
+          <label class="chip"><input type="checkbox" value="phone"><span>I'll call them</span></label>
+          <label class="chip"><input type="checkbox" value="place"><span>In person</span></label>
+        </div>
+      </fieldset>
+      <hr>
+
+      <fieldset>
+        <legend>Prototype switches</legend>
+        <label class="check"><input type="checkbox" id="p-explain" checked> <span>Explain grey days (the new idea under test)</span></label>
+        <label class="check"><input type="checkbox" id="p-jump" checked> <span>Open on the first month with free times</span></label>
+      </fieldset>
+    </aside>
+
+    <section class="page" aria-label="Booking page preview">
+      <div class="page-head">
+        <div class="tag">What invitees see</div>
+        <h2 id="b-title">Intro call with Gus</h2>
+        <div class="meta" id="b-meta"></div>
+      </div>
+      <div class="page-body" id="b-body"></div>
+    </section>
+  </div>
+
+  <section class="research">
+    <h2>What this prototype is for</h2>
+    <ol>
+      <li>Do invitees notice when the calendar opens on a later month, and does the banner change what they think about the host's availability?</li>
+      <li>When a day is grey, does a plain reason ("Host is busy", "Too soon") reduce back-and-forth emails or make people give up faster?</li>
+      <li>Can hosts link an empty day back to the setting that caused it? Try raising the minimum notice or the daily limit and watch the reasons change.</li>
+      <li>Is the time zone line ("Detected from your browser") enough for travellers to catch a wrong zone before booking?</li>
+    </ol>
+    <p class="hint">The host's busy calendar is made-up sample data. Bookings you make here only live in this page and reset when you reload.</p>
+    <div class="log" id="log"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const VARIANT = 'A'; // A: explain grey days · B: point to next free time · C: list of times, no calendar
+  const HOST_TZ = 'Europe/London';
+  const $ = (s) => document.querySelector(s);
+  const DAY = 864e5;
+
+  // ---------- time-zone helpers (Intl only) ----------
+  const fmtCache = {};
+  function partsIn(ms, tz) {
+    const key = tz;
+    fmtCache[key] = fmtCache[key] || new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short' });
+    const o = {};
+    for (const p of fmtCache[key].formatToParts(new Date(ms))) o[p.type] = p.value;
+    const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday);
+    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, wd };
+  }
+  function offsetMin(ms, tz) {
+    const p = partsIn(ms, tz);
+    return (Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - Math.floor(ms / 60000) * 60000) / 60000;
+  }
+  function zoned(y, m, d, h, mi, tz) {
+    const guess = Date.UTC(y, m - 1, d, h, mi);
+    let t = guess - offsetMin(guess, tz) * 60000;
+    const o2 = offsetMin(t, tz);
+    t = guess - o2 * 60000;
+    return t;
+  }
+  const dateKey = (p) => `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
+  const timeLabel = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+  const longDate = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(ms));
+  const monthName = (y, m) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  const tzCity = (tz) => tz.split('/').pop().replace(/_/g, ' ');
+
+  // ---------- sample host calendar (deterministic) ----------
+  function rand(seed) { let x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+  const now = Date.now();
+  const busy = [];
+  const hp0 = partsIn(now, HOST_TZ);
+  for (let i = -1; i < 100; i++) {
+    const base = Date.UTC(hp0.y, hp0.m - 1, hp0.d) + i * DAY;
+    const dt = new Date(base);
+    const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), wd = dt.getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    const r = rand(i + 7);
+    if (i <= 2 || r > 0.9) { // travelling for the first few days, plus the odd offsite // a fully booked day (offsite)
+      busy.push({ s: zoned(y, m, d, 8, 0, HOST_TZ), e: zoned(y, m, d, 19, 0, HOST_TZ), label: 'Offsite' });
+      continue;
+    }
+    const n = Math.floor(rand(i + 31) * 4);
+    for (let k = 0; k < n; k++) {
+      const h = 9 + Math.floor(rand(i * 5 + k) * 8);
+      const len = [30, 60, 60, 90][Math.floor(rand(i * 3 + k + 11) * 4)];
+      const s = zoned(y, m, d, h, rand(i + k) > 0.5 ? 30 : 0, HOST_TZ);
+      busy.push({ s, e: s + len * 60000, label: 'Busy' });
+    }
+  }
+  const bookings = []; // {s, e, dur}
+
+  // ---------- state ----------
+  const detected = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+  const st = { view: 'pick', monthShift: 0, viewIdx: 0, listDays: 14, selDay: null, dur: null, slot: null, pickedTz: null, booking: false, errors: {}, last: null };
+  const TZ_LIST = Array.from(new Set([detected, 'Europe/London', 'Europe/Copenhagen', 'America/New_York', 'America/Los_Angeles', 'America/Mexico_City', 'Asia/Singapore', 'Australia/Sydney']));
+
+  function hostCfg() {
+    const vals = (sel) => [...document.querySelectorAll(sel + ' input:checked')].map((i) => i.value);
+    const durs = vals('#h-durs').map(Number).sort((a, b) => a - b);
+    return {
+      name: $('#h-name').value.trim() || 'Meeting',
+      kind: $('#h-kind').value, cap: Math.max(2, +$('#h-cap').value || 2),
+      durs: durs.length ? durs : [30],
+      days: vals('#h-days').map(Number),
+      start: +$('#h-start').value, end: +$('#h-end').value,
+      notice: +$('#h-notice').value, window: +$('#h-window').value,
+      bb: +$('#h-bb').value, ba: +$('#h-ba').value, step: +$('#h-step').value, limit: +$('#h-limit').value,
+      lock: $('#h-lock').checked, guests: $('#h-guests').checked, q: $('#h-q').checked,
+      locs: vals('#h-locs'), explain: $('#p-explain').checked, jump: $('#p-jump').checked
+    };
+  }
+
+  function timezone(c) {
+    if (c.lock) return { tz: HOST_TZ, src: 'Set by the host. Times are shown in London time.' };
+    if (st.pickedTz) return { tz: st.pickedTz, src: 'Chosen by you.' };
+    return { tz: detected, src: 'Detected from your browser.' };
+  }
+
+  // ---------- slot engine (what a server would do) ----------
+  const REASONS = {
+    off: 'Host doesn’t take meetings this day',
+    past: 'This day has passed',
+    notice: (c) => `Too soon: the host needs ${c.notice >= 24 ? (c.notice / 24) + (c.notice === 24 ? ' day' : ' days') : c.notice + (c.notice === 1 ? ' hour' : ' hours')}’ notice`,
+    window: (c) => `Too far ahead: bookings open ${c.window} days out`,
+    conflict: 'Host is busy all day',
+    limit: (c) => `Daily limit reached (${c.limit} ${c.limit === 1 ? 'meeting' : 'meetings'})`,
+    full: 'All seats are taken'
+  };
+  function reasonText(code, c) { const r = REASONS[code]; return typeof r === 'function' ? r(c) : r; }
+
+  function computeSlots(c, dur) {
+    const out = [];
+    const step = c.step * 60000, len = dur * 60000;
+    for (let i = -1; i <= c.window + 2; i++) {
+      const base = new Date(Date.UTC(hp0.y, hp0.m - 1, hp0.d) + i * DAY);
+      const y = base.getUTCFullYear(), m = base.getUTCMonth() + 1, d = base.getUTCDate(), wd = base.getUTCDay();
+      if (!c.days.includes(wd)) continue;
+      const dayStart = zoned(y, m, d, c.start, 0, HOST_TZ), dayEnd = zoned(y, m, d, c.end, 0, HOST_TZ);
+      const hostKey = dateKey({ y, m, d });
+      const dayBookings = bookings.filter((b) => dateKey(partsIn(b.s, HOST_TZ)) === hostKey);
+      const distinctStarts = new Set(dayBookings.map((b) => b.s)).size;
+      for (let t = dayStart; t + len <= dayEnd; t += step) {
+        let reason = null, seatsLeft = null;
+        if (t < now) reason = 'past';
+        else if (t < now + c.notice * 3600000) reason = 'notice';
+        else if (t > now + c.window * DAY) reason = 'window';
+        else {
+          const a = t - c.bb * 60000, b = t + len + c.ba * 60000;
+          if (busy.some((e) => e.s < b && e.e > a)) reason = 'conflict';
+          else if (c.kind === 'group') {
+            const taken = bookings.filter((x) => x.s === t).length;
+            const otherOverlap = bookings.some((x) => x.s !== t && x.s < b && x.e > a);
+            if (otherOverlap) reason = 'conflict';
+            else if (taken >= c.cap) reason = 'full';
+            else if (c.limit && !taken && distinctStarts >= c.limit) reason = 'limit';
+            else seatsLeft = c.cap - taken;
+          } else {
+            if (bookings.some((x) => x.s < b && x.e > a)) reason = 'conflict';
+            else if (c.limit && dayBookings.length >= c.limit) reason = 'limit';
+          }
+        }
+        out.push({ t, reason, seatsLeft });
+      }
+    }
+    return out;
+  }
+
+  function byInviteeDay(slots, tz) {
+    const map = new Map();
+    for (const s of slots) {
+      const k = dateKey(partsIn(s.t, tz));
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(s);
+    }
+    return map;
+  }
+  function dayStatus(list) {
+    if (!list || !list.length) return { ok: false, code: 'off', counts: {} };
+    const ok = list.filter((s) => !s.reason);
+    const counts = {};
+    for (const s of list) if (s.reason) counts[s.reason] = (counts[s.reason] || 0) + 1;
+    if (ok.length) return { ok: true, n: ok.length, counts };
+    const order = ['window', 'limit', 'full', 'notice', 'conflict', 'past'];
+    const code = order.find((r) => counts[r]) || 'off';
+    return { ok: false, code, counts };
+  }
+
+  // ---------- render ----------
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const locLabel = { video: 'Video call', phone: 'Phone call', place: 'In person' };
+
+  function render() {
+    const c = hostCfg();
+    $('#cap-wrap').hidden = c.kind !== 'group';
+    $('#h-guests').disabled = c.kind === 'group';
+    if (!c.durs.includes(st.dur)) st.dur = c.durs[0];
+    const { tz, src } = timezone(c);
+
+    $('#b-title').textContent = `${c.name} with Gus`;
+    const lens = c.durs.length > 1 ? c.durs.map((d) => d + ' min').join(' / ') : c.durs[0] + ' min';
+    const where = c.locs.length ? c.locs.map((l) => locLabel[l]).join(' or ') : 'Location to be confirmed';
+    $('#b-meta').innerHTML = `<span>${esc(lens)}</span><span>${esc(where)}</span><span>${c.kind === 'group' ? `Group, ${c.cap} seats` : 'One-on-one'}</span>`;
+
+    const body = $('#b-body');
+    if (st.view === 'details') return renderDetails(body, c, tz);
+    if (st.view === 'done') return renderDone(body, c, tz);
+
+    const slots = computeSlots(c, st.dur);
+    const days = byInviteeDay(slots, tz);
+    const todayP = partsIn(now, tz);
+    let firstAvail = null;
+    for (const [k, list] of [...days.entries()].sort()) { if (k >= dateKey(todayP) && dayStatus(list).ok) { firstAvail = k; break; } }
+
+    let baseY = todayP.y, baseM = todayP.m, jumped = false;
+    if (c.jump && firstAvail) {
+      const [fy, fm] = firstAvail.split('-').map(Number);
+      if (fy !== baseY || fm !== baseM) { jumped = true; baseY = fy; baseM = fm; }
+    }
+    const mIdx = baseY * 12 + (baseM - 1) + st.monthShift;
+    const vy = Math.floor(mIdx / 12), vm = (mIdx % 12) + 1;
+    if (!st.selDay && firstAvail && st.monthShift === 0 && firstAvail.startsWith(`${vy}-${String(vm).padStart(2, '0')}`)) st.selDay = firstAvail;
+    if (VARIANT === 'C') return renderList(body, c, tz, src, slots, days, todayP, firstAvail);
+    st.viewIdx = mIdx;
+    const minIdx = todayP.y * 12 + todayP.m - 1;
+    const lastP = partsIn(now + c.window * DAY, tz);
+    const maxIdx = lastP.y * 12 + lastP.m - 1;
+
+    let html = `<div class="steps"><span class="on">1. Pick a time</span><span>2. Your details</span><span>3. Done</span></div>`;
+    if (c.durs.length > 1) {
+      html += `<div><div class="tag" style="margin-bottom:6px">How long?</div><div class="durations">${c.durs.map((d) =>
+        `<button type="button" class="${d === st.dur ? 'primary' : 'ghost'}" data-dur="${d}">${d} min</button>`).join('')}</div></div>`;
+    }
+    if (!firstAvail) {
+      html += `<div class="notice warn"><span><b>No open times in the next ${c.window} days.</b> ${c.explain ? 'Check the reasons on each day below.' : ''}</span></div>`;
+    } else if (jumped && st.monthShift === 0) {
+      html += `<div class="notice"><span><b>Opened on ${monthName(vy, vm)}.</b> There are no free times left in ${monthName(todayP.y, todayP.m).split(' ')[0]}.</span></div>`;
+    }
+
+    // calendar
+    const first = new Date(Date.UTC(vy, vm - 1, 1));
+    const lead = (first.getUTCDay() + 6) % 7;
+    const daysInMonth = new Date(Date.UTC(vy, vm, 0)).getUTCDate();
+    let cal = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => `<div class="dow">${d}</div>`).join('');
+    for (let i = 0; i < lead; i++) cal += '<div></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const k = dateKey({ y: vy, m: vm, d });
+      const past = k < dateKey(todayP);
+      const s = past ? { ok: false, code: 'past' } : dayStatus(days.get(k));
+      const cls = ['day', s.ok ? 'avail' : 'blocked', !s.ok && c.explain && !past ? 'explain' : '', st.selDay === k ? 'sel' : '', k === dateKey(todayP) ? 'today' : ''].join(' ');
+      const label = s.ok ? `${s.n} times available` : reasonText(s.code, c);
+      const clickable = s.ok || ((c.explain || VARIANT === 'B') && !past);
+      cal += `<button type="button" class="${cls}" data-day="${k}" ${clickable ? '' : 'disabled'} aria-label="${esc(longDate(zoned(vy, vm, d, 12, 0, 'UTC'), 'UTC'))}: ${esc(label)}" title="${esc(label)}">${d}</button>`;
+    }
+
+    // times / reasons
+    let side = '';
+    const selIsOk = st.selDay && days.has(st.selDay) && dayStatus(days.get(st.selDay)).ok;
+    if (VARIANT === 'B' && st.selDay && !selIsOk) {
+      const [sy, sm, sd] = st.selDay.split('-').map(Number);
+      const title = longDate(zoned(sy, sm, sd, 12, 0, 'UTC'), 'UTC');
+      const next = slots.find((x) => !x.reason && dateKey(partsIn(x.t, tz)) > st.selDay);
+      side = next
+        ? `<div class="why"><b>No times on ${esc(title)}</b><span>Next free time: <b>${esc(longDate(next.t, tz))}, ${timeLabel(next.t, tz)}</b></span>
+            <div class="row"><button type="button" class="primary" data-slot="${next.t}">Book ${timeLabel(next.t, tz)} on ${esc(longDate(next.t, tz).split(' ').slice(0, 3).join(' '))}</button>
+            <button type="button" class="ghost" data-goto="${dateKey(partsIn(next.t, tz))}">See that day</button></div></div>`
+        : `<div class="why"><b>No times on ${esc(title)}</b><span>There are no free times after this day in the booking window.</span></div>`;
+    } else if (st.selDay && days.has(st.selDay)) {
+      const list = days.get(st.selDay);
+      const s = dayStatus(list);
+      const [sy, sm, sd] = st.selDay.split('-').map(Number);
+      const title = longDate(zoned(sy, sm, sd, 12, 0, 'UTC'), 'UTC');
+      if (s.ok) {
+        side = `<div class="times"><h3>${esc(title)}</h3><div class="slots">${list.filter((x) => !x.reason).map((x) =>
+          `<button type="button" class="slot" data-slot="${x.t}">${timeLabel(x.t, tz)}${x.seatsLeft != null ? `<small>${x.seatsLeft} of ${c.cap} seats left</small>` : ''}</button>`).join('')}</div></div>`;
+      } else if (c.explain) {
+        const items = Object.entries(s.counts).sort((a, b) => b[1] - a[1]).map(([r, n]) => `<li>${esc(reasonText(r, c))} <span class="t">(${n} ${n === 1 ? 'time' : 'times'})</span></li>`).join('');
+        side = `<div class="why"><b>${esc(title)}: no times</b><span>${esc(reasonText(s.code, c))}.</span>${items ? `<ul>${items}</ul>` : ''}<span class="hint">Try another day, or contact Gus if you need this date.</span></div>`;
+      }
+    } else if (st.selDay && c.explain) {
+      const [sy, sm, sd] = st.selDay.split('-').map(Number);
+      side = `<div class="why"><b>${esc(longDate(zoned(sy, sm, sd, 12, 0, 'UTC'), 'UTC'))}: no times</b><span>${esc(reasonText('off', c))}.</span></div>`;
+    } else {
+      side = `<div class="hint">Pick a green day to see times.${c.explain ? ' Grey days with a dot explain why they’re closed.' : ''}</div>`;
+    }
+
+    const tzOptions = TZ_LIST.map((z) => `<option value="${z}" ${z === tz ? 'selected' : ''}>${esc(tzCity(z))} (${z})</option>`).join('');
+    html += `<div class="cols">
+      <div>
+        <div class="cal-head"><h3>${monthName(vy, vm)}</h3><div class="nav">
+          <button type="button" class="icon-btn" data-nav="-1" aria-label="Previous month" ${mIdx <= minIdx ? 'disabled' : ''}>&#8249;</button>
+          <button type="button" class="icon-btn" data-nav="1" aria-label="Next month" ${mIdx >= maxIdx ? 'disabled' : ''}>&#8250;</button></div></div>
+        <div class="cal">${cal}</div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent-weak)"></i>Has times</span><span><i class="sw" style="background:var(--busy)"></i>No times</span>${c.explain ? '<span><i class="sw" style="background:var(--warn);border-radius:50%;width:6px;height:6px"></i>Tap to see why</span>' : ''}</div>
+        <div class="tz"><label for="b-tz" class="tag">Time zone</label>
+          <select id="b-tz" ${c.lock ? 'disabled' : ''}>${tzOptions}</select>
+          <span class="tz-src">${esc(src)}</span></div>
+      </div>
+      <div>${side}</div>
+    </div>`;
+    body.innerHTML = html;
+  }
+
+  function renderList(body, c, tz, src, slots, days, todayP, firstAvail) {
+    const shortDay = (k) => { const [y, m, d] = k.split('-').map(Number); return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))); };
+    let html = `<div class="steps"><span class="on">1. Pick a time</span><span>2. Your details</span><span>3. Done</span></div>`;
+    if (c.durs.length > 1) {
+      html += `<div><div class="tag" style="margin-bottom:6px">How long?</div><div class="durations">${c.durs.map((d) =>
+        `<button type="button" class="${d === st.dur ? 'primary' : 'ghost'}" data-dur="${d}">${d} min</button>`).join('')}</div></div>`;
+    }
+    if (!firstAvail) html += `<div class="notice warn"><span><b>No open times in the next ${c.window} days.</b></span></div>`;
+    const lastKey = dateKey(partsIn(now + c.window * DAY, tz));
+    const start = Date.UTC(todayP.y, todayP.m - 1, todayP.d);
+    let rows = '', shown = 0, i = 0;
+    for (; shown < st.listDays; i++) {
+      const dt = new Date(start + i * DAY);
+      const k = dateKey({ y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() });
+      if (k > lastKey) break;
+      const label = i === 0 ? `Today, ${shortDay(k)}` : i === 1 ? `Tomorrow, ${shortDay(k)}` : shortDay(k);
+      const list = days.get(k) || [];
+      const ok = list.filter((x) => !x.reason);
+      rows += ok.length
+        ? `<div class="list-day"><b>${esc(label)}</b><div class="list-slots">${ok.map((x) => `<button type="button" class="slot sm" data-slot="${x.t}">${timeLabel(x.t, tz)}${x.seatsLeft != null ? ` <small>${x.seatsLeft} left</small>` : ''}</button>`).join('')}</div></div>`
+        : `<div class="list-day closed"><span>${esc(label)}</span><span>No times</span></div>`;
+      shown++;
+    }
+    const more = dateKey(partsIn(start + i * DAY, 'UTC')) <= lastKey;
+    const tzOptions = TZ_LIST.map((z) => `<option value="${z}" ${z === tz ? 'selected' : ''}>${esc(tzCity(z))} (${z})</option>`).join('');
+    html += `<div class="list">${rows}</div>
+      ${more ? `<div><button type="button" class="ghost" data-more="1">Show 14 more days</button></div>` : ''}
+      <div class="tz"><label for="b-tz" class="tag">Time zone</label><select id="b-tz" ${c.lock ? 'disabled' : ''}>${tzOptions}</select><span class="tz-src">${esc(src)}</span></div>`;
+    body.innerHTML = html;
+  }
+
+  function renderDetails(body, c, tz) {
+    const e = st.errors;
+    const multiLoc = c.locs.length > 1;
+    const guestsOk = c.guests && c.kind !== 'group';
+    body.innerHTML = `<div class="steps"><span>1. Pick a time</span><span class="on">2. Your details</span><span>3. Done</span></div>
+      <div class="summary"><b>${esc(longDate(st.slot, tz))}, ${timeLabel(st.slot, tz)} to ${timeLabel(st.slot + st.dur * 60000, tz)}</b><span>${esc(tzCity(tz))} time · ${st.dur} min</span></div>
+      <form class="details" id="f" novalidate>
+        <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" autocomplete="name" value="${esc(st.form?.name || '')}">${e.name ? `<span class="err">${e.name}</span>` : ''}</div>
+        <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" autocomplete="email" value="${esc(st.form?.email || '')}">${e.email ? `<span class="err">${e.email}</span>` : ''}</div>
+        ${guestsOk ? `<div class="field"><label for="f-guests">Guests (optional)</label><input type="text" id="f-guests" placeholder="Emails, separated by commas" value="${esc(st.form?.guests || '')}">${e.guests ? `<span class="err">${e.guests}</span>` : ''}</div>` : ''}
+        ${multiLoc ? `<div class="field"><span class="tag">Where should we meet?</span>${c.locs.map((l) => `<label class="check"><input type="radio" name="f-loc" value="${l}" ${st.form?.loc === l ? 'checked' : ''}> <span>${locLabel[l]}</span></label>`).join('')}${e.loc ? `<span class="err">${e.loc}</span>` : ''}</div>` : ''}
+        ${(c.locs.includes('phone') && (!multiLoc || st.form?.loc === 'phone')) ? `<div class="field"><label for="f-phone">Phone number</label><input type="text" id="f-phone" autocomplete="tel" value="${esc(st.form?.phone || '')}">${e.phone ? `<span class="err">${e.phone}</span>` : ''}</div>` : ''}
+        ${c.q ? `<div class="field"><label for="f-q">What would you like to discuss?</label><textarea id="f-q" rows="3">${esc(st.form?.q || '')}</textarea>${e.q ? `<span class="err">${e.q}</span>` : ''}</div>` : ''}
+        ${e.slot ? `<div class="notice warn"><span>${e.slot}</span></div>` : ''}
+        <div class="row"><button type="button" class="ghost" id="f-back">Back</button><button type="submit" class="primary" id="f-submit" ${st.booking ? 'disabled' : ''}>${st.booking ? 'Booking…' : 'Book meeting'}</button></div>
+      </form>`;
+  }
+
+  function renderDone(body, c, tz) {
+    const b = st.last;
+    body.innerHTML = `<div class="steps"><span>1. Pick a time</span><span>2. Your details</span><span class="on">3. Done</span></div>
+      <div class="notice"><span><b>You're booked.</b> A calendar invite would go to ${esc(b.email)}${b.guests ? ' and your guests' : ''}.</span></div>
+      <div class="summary"><b>${esc(c.name)} with Gus</b><span>${esc(longDate(b.s, tz))}, ${timeLabel(b.s, tz)} to ${timeLabel(b.e, tz)} (${esc(tzCity(tz))} time)</span><span>${esc(b.loc ? locLabel[b.loc] : (c.locs[0] ? locLabel[c.locs[0]] : 'Location to be confirmed'))}</span></div>
+      <p class="hint">Go back to the calendar: this time is now taken${c.kind === 'group' ? ' by one seat' : ''}, and any buffer or daily limit applies to the times around it.</p>
+      <div class="row"><button type="button" class="primary" id="d-again">Book another time</button></div>`;
+  }
+
+  function readForm() {
+    const v = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const loc = document.querySelector('input[name=f-loc]:checked');
+    st.form = { name: v('f-name'), email: v('f-email'), guests: v('f-guests'), phone: v('f-phone'), q: v('f-q'), loc: loc ? loc.value : (st.form?.loc || '') };
+  }
+  function validate(c) {
+    const f = st.form, e = {};
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!f.name) e.name = 'Enter your name.';
+    if (!f.email) e.email = 'Enter your email so we can send the invite.';
+    else if (!emailRe.test(f.email)) e.email = 'That email looks incomplete. Check for a missing @ or domain.';
+    if (f.guests) { const bad = f.guests.split(',').map((s) => s.trim()).filter((s) => s && !emailRe.test(s)); if (bad.length) e.guests = `Check these guest emails: ${bad.join(', ')}`; }
+    if (c.locs.length > 1 && !f.loc) e.loc = 'Choose where to meet.';
+    const needPhone = c.locs.includes('phone') && (c.locs.length === 1 || f.loc === 'phone');
+    if (needPhone && !/^\+?[\d\s()-]{7,}$/.test(f.phone)) e.phone = 'Enter a phone number with country code, for example +44 20 7946 0000.';
+    if (c.q && !f.q) e.q = 'Add a line so Gus can prepare.';
+    return e;
+  }
+  function log(msg) {
+    const el = document.createElement('div');
+    el.textContent = `${new Date().toLocaleTimeString('en-GB')}  ${msg}`;
+    $('#log').prepend(el);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    const c = hostCfg();
+    if (t.dataset.nav) { st.monthShift += +t.dataset.nav; st.selDay = null; render(); }
+    else if (t.dataset.day) { st.selDay = t.dataset.day; render(); }
+    else if (t.dataset.goto) { const [gy, gm] = t.dataset.goto.split('-').map(Number); st.monthShift += (gy * 12 + gm - 1) - st.viewIdx; st.selDay = t.dataset.goto; render(); }
+    else if (t.dataset.more) { st.listDays += 14; render(); }
+    else if (t.dataset.dur) { st.dur = +t.dataset.dur; render(); }
+    else if (t.dataset.slot) { st.slot = +t.dataset.slot; st.view = 'details'; st.errors = {}; render(); }
+    else if (t.id === 'f-back') { readForm(); st.view = 'pick'; render(); }
+    else if (t.id === 'd-again') { st.view = 'pick'; st.selDay = null; st.form = null; render(); }
+  });
+  document.addEventListener('change', (ev) => {
+    if (ev.target.id === 'b-tz') { st.pickedTz = ev.target.value; st.selDay = null; st.monthShift = 0; log(`Invitee switched time zone to ${ev.target.value}`); render(); }
+    else if (ev.target.name === 'f-loc') { readForm(); render(); }
+    else if (ev.target.closest('.rail')) { st.selDay = null; st.monthShift = 0; if (st.view === 'details') st.view = 'pick'; render(); }
+  });
+  $('#h-name').addEventListener('input', render);
+  document.addEventListener('submit', (ev) => {
+    if (ev.target.id !== 'f') return;
+    ev.preventDefault();
+    if (st.booking) return; // double-click guard
+    const c = hostCfg();
+    readForm();
+    st.errors = validate(c);
+    if (Object.keys(st.errors).length) { log(`Form stopped: ${Object.keys(st.errors).join(', ')}`); render(); return; }
+    st.booking = true; render();
+    setTimeout(() => {
+      st.booking = false;
+      const still = computeSlots(c, st.dur).find((s) => s.t === st.slot);
+      if (!still || still.reason) {
+        st.errors = { slot: 'Someone just took this time. Pick another one.' };
+        log('Booking refused: slot no longer free');
+        render(); return;
+      }
+      const b = { s: st.slot, e: st.slot + st.dur * 60000, dur: st.dur, email: st.form.email, guests: st.form.guests, loc: st.form.loc };
+      bookings.push(b); st.last = b; st.view = 'done';
+      log(`Booked ${new Date(b.s).toISOString().slice(0, 16).replace('T', ' ')} UTC, ${b.dur} min`);
+      render();
+    }, 700);
+  });
+
+  // hour selects
+  const hours = Array.from({ length: 24 }, (_, h) => h);
+  $('#h-start').innerHTML = hours.map((h) => `<option value="${h}" ${h === 9 ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
+  $('#h-end').innerHTML = hours.slice(1).concat(24).map((h) => `<option value="${h}" ${h === 17 ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
+
+  // variant setup
+  const VARIANT_INFO = {
+    A: { tag: 'Prototype · version A · explain grey days', lead: 'Change the host settings on the left and watch the booking page react. Grey days carry a reason, so invitees and hosts can see why a time is missing.' },
+    B: { tag: 'Prototype · version B · next free time', lead: 'Same calendar, but a day with no times skips the reason and offers the next free time, one tap away.',
+      qs: ['When a day is closed, do people take the suggested next time, or keep looking on the calendar?', 'Does booking take less time than in version A, and do fewer people give up?', 'Do people still want to know why a day was closed? Listen for it in think-aloud.'] },
+    C: { tag: 'Prototype · version C · list, no calendar', lead: 'No month calendar: free times are listed day by day, and closed days take one line each.',
+      qs: ['Without a calendar, can people still find and book a specific date, such as Tuesday 1 December?', 'Do people pick earlier times than in versions A and B?', 'Is a long list tiring on a phone compared with a calendar?'] }
+  }[VARIANT];
+  document.querySelector('header.top .tag').textContent = VARIANT_INFO.tag;
+  document.querySelector('header.top p').textContent = VARIANT_INFO.lead;
+  if (VARIANT_INFO.qs) document.querySelector('.research ol').innerHTML = VARIANT_INFO.qs.map((q) => `<li>${esc(q)}</li>`).join('');
+  if (VARIANT !== 'A') { $('#p-explain').checked = false; $('#p-explain').closest('fieldset').hidden = true; }
+
+  render();
+})();
+</script>
+</body>
+</html>
