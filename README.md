@@ -2,15 +2,15 @@
 
 Three versions of the same scheduling page, built to study one question: **what should a booking page do when the time someone wants is missing?** Slotwise is an original prototype. Host settings on the left drive a live booking page on the right, so you can see how each rule changes what an invitee sees.
 
-**[Try all three versions](https://gustavoberumen.github.io/slotwise-uxr/)**
+**[Try all three versions](https://www.gustavoberumen.com/slotwise-uxr/)**
 
 > **Research tool only.** Slotwise is not a real booking service and is not meant for real users. The host's busy calendar is made-up sample data. Nothing you enter is sent anywhere or saved, and bookings reset when you reload the page.
 
 | Version | What changes | Try it | Code |
 | --- | --- | --- | --- |
-| A | Explains why days are greyed out ("Host is busy", "Too soon") | [Open version A](https://gustavoberumen.github.io/slotwise-uxr/version-a.html) | [version-a.html](version-a.html) |
-| B | A closed day offers the next free time instead | [Open version B](https://gustavoberumen.github.io/slotwise-uxr/version-b.html) | [version-b.html](version-b.html) |
-| C | A list of times by day, with no calendar | [Open version C](https://gustavoberumen.github.io/slotwise-uxr/version-c.html) | [version-c.html](version-c.html) |
+| A | Explains why days are greyed out ("Host is busy", "Too soon") | [Open version A](https://www.gustavoberumen.com/slotwise-uxr/version-a.html) | [version-a.html](version-a.html) |
+| B | A closed day offers the next free time instead | [Open version B](https://www.gustavoberumen.com/slotwise-uxr/version-b.html) | [version-b.html](version-b.html) |
+| C | A list of times by day, with no calendar | [Open version C](https://www.gustavoberumen.com/slotwise-uxr/version-c.html) | [version-c.html](version-c.html) |
 
 ![The three versions side by side](assets/comparison-a-b-c.webp)
 
