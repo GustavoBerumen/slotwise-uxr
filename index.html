@@ -5,25 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slotwise prototypes</title>
 <style>
-  body { font: 17px/1.6 Georgia, "Times New Roman", serif; color: #222; background: #fff; max-width: 38em; margin: 0 auto; padding: 3em 1.25em; }
+  body { font: 17px/1.6 Georgia, "Times New Roman", serif; color: #222; background: #fff; max-width: 60em; margin: 0 auto; padding: 3em 1.25em; }
   h1 { font-size: 1.5em; font-weight: normal; margin: 0 0 .5em; }
   h2 { font-size: 1em; font-weight: bold; margin: 2em 0 .5em; }
   a { color: #1a4fb0; }
   ul, ol { padding-left: 1.3em; }
   li { margin: .35em 0; }
+  body.wide { max-width: 60em; }
+  .versions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25em; margin: 1em 0 0; }
+  .versions a.v { display: block; color: inherit; text-decoration: none; }
+  .versions img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: top left; border: 1px solid #ccc; }
+  .versions a.v:hover img, .versions a.v:focus-visible img { border-color: #1a4fb0; }
+  .versions strong { display: block; margin-top: .6em; }
+  .versions span { display: block; color: #555; font-size: .95em; }
+  .versions .open { color: #1a4fb0; text-decoration: underline; margin-top: .3em; }
+  .narrow { max-width: 38em; }
+  @media (max-width: 700px) { .versions { grid-template-columns: 1fr; } }
   .small { color: #666; font-size: .9em; margin-top: 3em; }
 </style>
 </head>
 <body>
+<div class="narrow">
 <h1>Slotwise prototypes</h1>
 <p>Three versions of a scheduling page, built to test one question: what should a booking page do when the time someone wants is missing?</p>
 
+</div>
 <h2>Versions</h2>
-<ul>
-  <li><a href="version-a.html">Version A</a>: grey days on the calendar explain why they are closed.</li>
-  <li><a href="version-b.html">Version B</a>: a closed day offers the next free time instead.</li>
-  <li><a href="version-c.html">Version C</a>: a list of times by day, with no calendar.</li>
-</ul>
+<div class="versions">
+  <a class="v" href="version-a.html"><img src="assets/version-a.webp" alt="Version A screenshot"><strong>Version A</strong><span>Grey days on the calendar explain why they are closed.</span><span class="open">Open version A</span></a>
+  <a class="v" href="version-b.html"><img src="assets/version-b.webp" alt="Version B screenshot"><strong>Version B</strong><span>A closed day offers the next free time instead.</span><span class="open">Open version B</span></a>
+  <a class="v" href="version-c.html"><img src="assets/version-c.webp" alt="Version C screenshot"><strong>Version C</strong><span>A list of times by day, with no calendar.</span><span class="open">Open version C</span></a>
+</div>
+<div class="narrow">
 
 <h2>How to try it</h2>
 <ol>
@@ -35,5 +48,6 @@
 <p>This is a research tool, not a real booking service. The calendar data is made up, nothing you enter is saved or sent, and there is no way to collect results from this page.</p>
 
 <p class="small"><a href="https://github.com/GustavoBerumen/slotwise-uxr">Code on GitHub</a></p>
+</div>
 </body>
 </html>
