@@ -1,76 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Try the Slotwise scheduling prototypes</title>
-  <style>
-    :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #14201b; background: #f3f6f5; }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: #1d7556; text-underline-offset: .18em; }
-    a:focus-visible { outline: 3px solid #1d7556; outline-offset: 4px; }
-    .wrap { max-width: 1040px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 52px); }
-    header { border-bottom: 1px solid #d7e0dc; background: white; }
-    nav { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 12px; }
-    .wordmark { font-size: 22px; font-weight: 750; letter-spacing: -.05em; }
-    main { padding-block: clamp(28px, 6vw, 68px); }
-    .hero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(22px, 5vw, 56px); }
-    h1 { font-size: clamp(36px, 5.8vw, 60px); font-weight: 680; line-height: 1.04; letter-spacing: -.05em; margin: 0 0 16px; }
-    .hero p { color: #4b5b55; font-size: 18px; line-height: 1.55; margin: 0; max-width: 40ch; }
-    .hero img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #d7e0dc; }
-    .note { background: #fbefe1; border: 1px solid #efd3b0; color: #5c3205; border-radius: 10px; padding: 12px 16px; margin: 32px 0 0; line-height: 1.5; }
-    .task { border-left: 3px solid #1d7556; padding-left: 18px; margin: 32px 0 24px; }
-    .task h2 { font-size: 16px; margin: 0 0 6px; }
-    .task ol { margin: 0; padding-left: 20px; line-height: 1.55; }
-    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    article { display: flex; flex-direction: column; gap: 12px; padding: clamp(18px, 2.5vw, 26px); background: white; border: 1px solid #d7e0dc; border-radius: 12px; }
-    article img { width: 100%; height: 180px; object-fit: cover; object-position: top left; border-radius: 8px; border: 1px solid #e4ebe8; }
-    article h2 { margin: 0; font-size: clamp(19px, 2.4vw, 23px); letter-spacing: -.03em; }
-    article p { margin: 0; color: #4b5b55; line-height: 1.5; flex: 1; }
-    .launch { align-self: start; background: #1d7556; color: white; padding: 11px 18px; font-weight: 600; border-radius: 7px; text-decoration: none; }
-    .launch:hover { background: #155a42; }
-    footer { margin-top: 28px; font-size: 15px; line-height: 1.5; color: #4b5b55; }
-    @media (max-width: 760px) { .hero, .choices { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotwise prototypes</title>
+<style>
+  body { font: 17px/1.6 Georgia, "Times New Roman", serif; color: #222; background: #fff; max-width: 38em; margin: 0 auto; padding: 3em 1.25em; }
+  h1 { font-size: 1.5em; font-weight: normal; margin: 0 0 .5em; }
+  h2 { font-size: 1em; font-weight: bold; margin: 2em 0 .5em; }
+  a { color: #1a4fb0; }
+  ul, ol { padding-left: 1.3em; }
+  li { margin: .35em 0; }
+  .small { color: #666; font-size: .9em; margin-top: 3em; }
+</style>
 </head>
 <body>
-  <header><nav class="wrap" aria-label="Project"><span class="wordmark">Slotwise</span><a href="https://github.com/GustavoBerumen/slotwise-uxr">View on GitHub</a></nav></header>
-  <main class="wrap">
-    <div class="hero">
-      <div><h1>Try the Slotwise scheduling prototypes</h1><p>What should a booking page do when the time you want is missing? Try three versions of the same scheduling page and compare.</p></div>
-      <img src="assets/comparison-a-b-c.webp" alt="The three versions side by side: a calendar with explained grey days, a calendar that offers the next free time, and a list of times by day" width="1200" height="889">
-    </div>
-    <p class="note"><strong>Research tool only.</strong> Slotwise is a prototype for UX research, not a real booking service. The host's calendar is made-up sample data, nothing you enter is sent or saved, and bookings reset when you reload the page.</p>
-    <section class="task" aria-labelledby="task">
-      <h2 id="task">Try this in each version</h2>
-      <ol>
-        <li>Book a 30-minute meeting on the earliest day you can, then try to book one on a day that has no free times.</li>
-        <li>In the host settings on the left, raise <strong>Minimum notice</strong> or lower <strong>Max per day</strong>, and watch what the booking page does with the days that close.</li>
-        <li>Change the <strong>Time zone</strong> on the booking page and check that the times still make sense.</li>
-      </ol>
-    </section>
-    <div class="choices">
-      <article>
-        <img src="assets/version-a.webp" alt="" loading="lazy">
-        <h2>A: Explain grey days</h2>
-        <p>Days with no free times stay on the calendar and say why, such as "Host is busy" or "Too soon".</p>
-        <a class="launch" href="version-a.html" aria-label="Open version A">Open version A</a>
-      </article>
-      <article>
-        <img src="assets/version-b.webp" alt="" loading="lazy">
-        <h2>B: Next free time</h2>
-        <p>A closed day skips the reason and offers the next free time, one tap away.</p>
-        <a class="launch" href="version-b.html" aria-label="Open version B">Open version B</a>
-      </article>
-      <article>
-        <img src="assets/version-c.webp" alt="" loading="lazy">
-        <h2>C: List, no calendar</h2>
-        <p>No month calendar. Free times are listed day by day, and closed days take one line each.</p>
-        <a class="launch" href="version-c.html" aria-label="Open version C">Open version C</a>
-      </article>
-    </div>
-    <footer>Each version is a single HTML file that runs in your browser, with no server and no tracking. This hosted copy is for trying the prototypes yourself; it doesn't collect participants' results. <a href="https://github.com/GustavoBerumen/slotwise-uxr">Read the code and notes on GitHub.</a></footer>
-  </main>
+<h1>Slotwise prototypes</h1>
+<p>Three versions of a scheduling page, built to test one question: what should a booking page do when the time someone wants is missing?</p>
+
+<h2>Versions</h2>
+<ul>
+  <li><a href="version-a.html">Version A</a>: grey days on the calendar explain why they are closed.</li>
+  <li><a href="version-b.html">Version B</a>: a closed day offers the next free time instead.</li>
+  <li><a href="version-c.html">Version C</a>: a list of times by day, with no calendar.</li>
+</ul>
+
+<h2>How to try it</h2>
+<ol>
+  <li>Book a 30-minute meeting on the earliest day you can, then try a day with no free times.</li>
+  <li>In the host settings on the left, raise Minimum notice or lower Max per day, and see what happens to the days that close.</li>
+  <li>Change the time zone on the booking page and check the times still make sense.</li>
+</ol>
+
+<p>This is a research tool, not a real booking service. The calendar data is made up, nothing you enter is saved or sent, and there is no way to collect results from this page.</p>
+
+<p class="small"><a href="https://github.com/GustavoBerumen/slotwise-uxr">Code on GitHub</a></p>
 </body>
 </html>
